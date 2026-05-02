@@ -1,6 +1,6 @@
 const int trigPin = 9;
 const int echoPin = 10;
-const int ledPin = 13;
+const int ledPin = 6;
 const int THRESHOLD = 40;
 
 void setup() {
@@ -29,5 +29,5 @@ void loop() {
     Serial.println(distance);
   }
 
-  delay(500);
+  delay(50);
 }
