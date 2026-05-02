@@ -133,12 +133,14 @@ def find_arduino_port() -> str | None:
 # ── LINE PARSER ────────────────────────────────────────────────────
 _RE_DIST = re.compile(r'DISTANCE\s*:\s*(\d+(?:\.\d+)?)', re.IGNORECASE)
 _RE_LED  = re.compile(r'LED\s*:\s*(ON|OFF)',             re.IGNORECASE)
+_RE_MESAFE = re.compile(r'MESAFE\s*:\s*(\d+(?:\.\d+)?)\s*SM', re.IGNORECASE)
 
 def parse_arduino_line(raw: str) -> tuple[float | None, str | None]:
     """
     Parse one serial line.
 
     Supported formats:
+      "MESAFE: 25 sm"       — new Turkish format from Arduino
       "DISTANCE:48,LED:OFF"  — primary format
       "DISTANCE:12,LED:ON"
       "48.0"                 — plain float fallback
@@ -146,6 +148,14 @@ def parse_arduino_line(raw: str) -> tuple[float | None, str | None]:
 
     Returns (distance_cm, led_str) or (None, None) if unparseable.
     """
+    # New Turkish format: "MESAFE: 25 sm"
+    m_mesafe = _RE_MESAFE.search(raw)
+    if m_mesafe:
+        dist = float(m_mesafe.group(1))
+        # LED state based on distance threshold (30cm from Arduino)
+        led = "on" if dist <= 30 else "off"
+        return dist, led
+
     # Primary: DISTANCE:XX,LED:XX
     m_dist = _RE_DIST.search(raw)
     if m_dist:

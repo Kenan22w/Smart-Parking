@@ -29,5 +29,5 @@ void loop() {
     Serial.println(distance);
   }
 
-  delay(50);
+  delay(150);
 }
